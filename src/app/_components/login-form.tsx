@@ -1,5 +1,7 @@
 "use client";
 
+import { authClient } from "@/src/lib/auth-client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -41,7 +43,28 @@ export function LoginForm() {
     },
   });
 
-  async function onSubmit(formData: LoginFormValues) {}
+  async function onSubmit(formData: LoginFormValues) {
+    await authClient.signIn.email(
+      {
+        email: formData.email,
+        password: formData.password,
+        callbackURL: "/dashboard",
+      },
+      {
+        onRequest: (context) => {},
+        onSuccess: (context) => {
+          console.log("LOGADO: ", context);
+          router.replace("/dashboard");
+        },
+        onError: (context) => {
+          if (context.error.code === "INVALID_EMAIL_OR_PASSWORD") {
+            alert("Email ou Senha Incorretas.");
+          }
+          console.log(context);
+        },
+      }
+    );
+  }
 
   return (
     <Form {...form}>

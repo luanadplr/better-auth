@@ -6,4 +6,10 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  emailAndPassword: {
+    enabled: true,
+    // Enviar autentificação para o email (boolean)
+    requireEmailVerification: false,
+    autoSignIn: false,
+  },
 });

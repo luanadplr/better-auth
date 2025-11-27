@@ -1,5 +1,7 @@
 "use client";
 
+import { authClient } from "@/src/lib/auth-client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -27,11 +29,9 @@ const signupSchema = z
     password: z
       .string()
       .min(8, { message: "A senha deve ter pelo menos 8 caracteres" }),
-    confirmPassword: z
-      .string()
-      .min(8, {
-        message: "A confirmação de senha deve ter pelo menos 8 caracteres",
-      }),
+    confirmPassword: z.string().min(8, {
+      message: "A confirmação de senha deve ter pelo menos 8 caracteres",
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não coincidem",
@@ -56,7 +56,31 @@ export function SignupForm() {
     },
   });
 
-  async function onSubmit(formData: SignupFormValues) {}
+  async function onSubmit(formData: SignupFormValues) {
+    const { data, error } = await authClient.signUp.email(
+      {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        callbackURL: "/dashboard",
+      },
+      {
+        onRequest: (context) => {
+          // Enquanto está processando
+        },
+        onSuccess: (context) => {
+          // Chamado quando acabar e tudo der certo
+          console.log("CADASTRADO: ", context);
+          router.replace("/dashboard");
+        },
+        onError: (context) => {
+          // Chamado quando acabar e dar algum erro
+          alert("ERRO AO CRIAR A CONTA");
+          console.log(context);
+        },
+      }
+    );
+  }
 
   return (
     <Form {...form}>
