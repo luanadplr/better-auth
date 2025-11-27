@@ -20,6 +20,7 @@ import {
   FormMessage,
 } from "@/src/components/ui/form";
 import { TwitchLogo } from "@phosphor-icons/react";
+import { FaGoogle } from "react-icons/fa";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Email inválido" }),
@@ -155,11 +156,16 @@ export function LoginForm() {
         <Button
           type="button"
           variant="outline"
-          className="w-full bg-[#9146FF] text-white hover:bg-[#7d3bdf] hover:text-white"
-          onClick={async () => {}}
+          className="w-full bg-destructive text-white hover:bg-red-400 hover:text-white cursor-pointer"
+          onClick={async () => {
+            await authClient.signIn.social({
+              provider: "google",
+              callbackURL: "/dashboard",
+            });
+          }}
         >
-          <TwitchLogo className="mr-2 h-4 w-4" />
-          Entrar com Twitch
+          <FaGoogle className="mr-2 h-4 w-4" />
+          Entrar com Google
         </Button>
       </form>
     </Form>
